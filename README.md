@@ -50,6 +50,11 @@ button-side long edge along Y.
 - PCB: 139.15 × 44.20 mm, measured thickness 1.55 mm; specify 1.6 mm.
 - Display body: X = 36.50…52.60 mm, Y = 6.70…26.90 mm.
 - Display centre: X = 44.55 mm, Y = 16.80 mm.
+- Visible OLED window in the plastic: 14.0 mm along board X and 29.0 mm
+  along board Y, centred at X = 44.55 mm, Y = 16.80 mm. In board-relative
+  coordinates the visible area is X = 37.55…51.55 mm and Y = 2.30…31.30 mm.
+  This is an optical aperture, not the OLED module outline; the glass and
+  module PCB may extend behind the plastic.
 - Display front: 8.6 mm above PCB underside, about 7.05 mm above PCB top.
 - Button-axis X positions: 6, 32, 57, 82 and 108 mm.
 - Button-axis height: approximately 5 mm above PCB underside.
@@ -99,9 +104,10 @@ button-side long edge along Y.
   function.
 - Existing two-digit display retained as the mechanically simplest option.
 - Alternative display study: allow mutually exclusive population of the
-  original KEM-4021 seven-segment display or a small 0.66-inch I2C OLED.
-  The OLED needs a spacer/holder to replace the original display's mechanical
-  thickness and must be tested behind the existing front plastic.
+  original KEM-4021 seven-segment display or a small I2C OLED behind the
+  measured 29 × 14 mm visible window. The OLED module itself may be larger.
+  Its active-area offset, connector position and height must be checked, and
+  it needs a spacer/holder to replace the original display's thickness.
 
 ### ESP32-C6 GPIO allocation
 
