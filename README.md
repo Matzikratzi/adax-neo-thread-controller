@@ -68,6 +68,14 @@ button-side long edge along Y.
 - Connector top to PCB underside: 5.15 mm; subtracting the measured 1.55 mm
   PCB gives 3.60 mm above the PCB, matching Hirose DF13A-6P-1.25H(51).
 - No mounting holes and no board cut-outs.
+- Keep the final 3.0 mm at the lower short edge free of components on both
+  sides; the plastic housing clamps the PCB there.
+- Keep a 4.0 mm-wide transverse band centred 20.0 mm from the upper short edge
+  free of components on both sides. It spans X = 18.0…22.0 mm in board-relative
+  coordinates and clears plastic guide ribs.
+- These zones are marked on both courtyard layers and Cmts.User. Treat them
+  as routing keepouts too until physical fit testing confirms that copper under
+  solder mask is harmless.
 - Electrical switch check: the two outer leads are normally open and close on
   actuation; the two rear solder points are connected to the metal shell and
   serve as mechanical anchors.
