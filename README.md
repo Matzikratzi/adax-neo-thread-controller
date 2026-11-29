@@ -73,9 +73,9 @@ button-side long edge along Y.
 - Keep a 4.0 mm-wide transverse band centred 20.0 mm from the upper short edge
   free of components on both sides. It spans X = 18.0…22.0 mm in board-relative
   coordinates and clears plastic guide ribs.
-- These zones are marked on both courtyard layers and Cmts.User. Treat them
-  as routing keepouts too until physical fit testing confirms that copper under
-  solder mask is harmless.
+- These are component-height keepouts on both PCB sides and are marked on both
+  courtyard layers and Cmts.User. Copper tracks and vias may pass through them;
+  routing is required through the upper band to reach the first button.
 - Electrical switch check: the two outer leads are normally open and close on
   actuation; the two rear solder points are connected to the metal shell and
   serve as mechanical anchors.
