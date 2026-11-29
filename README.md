@@ -98,6 +98,8 @@ directly to the ESP module.
 
 ![Original Adax Neo Basic UI board, component side](docs/photos/original-ui-board-component-side.jpg)
 
+![Original Adax Neo Basic UI board, solder side](docs/photos/original-ui-board-solder-side.jpg)
+
 The component-side overview confirms:
 
 - five identical side-actuated right-angle pushbuttons;
@@ -108,6 +110,15 @@ The component-side overview confirms:
 - resistor arrays, indicator LEDs, decoupling parts and factory test/programming pads;
 - no separate ambient-temperature sensor on this PCB; the NTC arrives through
   the ribbon interface.
+
+The solder-side overview confirms:
+
+- no components are mounted on the back side;
+- each side-actuated pushbutton uses four through-hole electrical terminals;
+- the display is through-hole with two rows of eight pins;
+- the ribbon connector and the active electronics are surface-mounted on the front;
+- the current two-pad switch placeholders must be replaced after measuring the
+  four-pin switch hole pattern.
 
 Component identities inferred only from appearance remain provisional until their
 markings or connectivity are verified.
