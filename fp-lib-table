@@ -1,0 +1,3 @@
+(fp_lib_table
+  (lib (name "Adax_Custom")(type "KiCad")(uri "${KIPRJMOD}/footprints.pretty")(options "")(descr "Project-local Adax controller footprints"))
+)
