@@ -1357,5 +1357,27 @@
 			)
 		)
 	)
+	(gr_rect
+		(start 57.55 22.3)
+		(end 71.55 51.3)
+		(stroke
+			(width 0.25)
+			(type dash)
+		)
+		(fill no)
+		(layer "Cmts.User")
+		(uuid "67616f9a-1d50-4b23-a129-fcd915a6dd01")
+	)
+	(gr_text "VISIBLE OLED WINDOW 29 x 14 mm\nMODULE MAY BE LARGER"
+		(at 64.55 36.8 90)
+		(layer "Cmts.User")
+		(uuid "186b4dbc-3147-4f0d-bb3a-e505e63a6ea7")
+		(effects
+			(font
+				(size 0.75 0.75)
+				(thickness 0.12)
+			)
+		)
+	)
 	(embedded_fonts no)
 )
