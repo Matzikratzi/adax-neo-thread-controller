@@ -52,6 +52,10 @@ button-side long edge along Y.
 - Button-axis X positions: 6, 32, 57, 82 and 108 mm.
 - Button-axis height: approximately 5 mm above PCB underside.
 - Button actuator: approximately 4 mm beyond the PCB edge.
+- Ribbon connector rear face: 30 mm from the button-side board edge.
+- Ribbon female-contact opening: approximately 8 mm.
+- Ribbon outer contact centres: approximately 6.5 mm measured, consistent
+  with six positions at 1.27 mm pitch (nominal span 6.35 mm).
 - No mounting holes and no board cut-outs.
 
 ## Proposed electrical architecture
@@ -82,8 +86,8 @@ directly to the ESP module.
 2. Verify the KEM-4021-BSR pin count, pitch, row spacing, common-anode/cathode
    configuration and complete segment pinout.
 3. Measure or identify the exact right-angle pushbutton footprint.
-4. Identify the mating six-pin ribbon connector or choose a soldered-cable
-   termination.
+4. Identify the exact family and lead geometry of the preliminary 6-position,
+   1.27 mm ribbon connector, or choose a soldered-cable termination.
 5. Check antenna clearance against the plastic cover and radiator metal.
 6. Add the complete schematic, actual ESP footprint, boost layout, routed PCB,
    ground pours, test points and production files.
