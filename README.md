@@ -63,7 +63,12 @@ button-side long edge along Y.
 - NTC read by the ESP ADC using a new precision divider and RC filter.
 - Active-high HEAT driver using a PNP high-side transistor controlled by an NPN,
   with a 1 kΩ series resistor and fail-off biasing.
-- Two populated buttons (minus and plus); three optional/DNP button positions.
+- Three populated buttons in the uppermost original positions: OK, plus and
+  minus. The remaining two original positions are reserved/DNP.
+- OK is connected to a normal ESP GPIO, not directly to the ESP enable/reset
+  pin. Firmware can therefore distinguish short and long presses and use a
+  deliberate long press for restart, commissioning or another maintenance
+  function.
 - Existing two-digit display retained for mechanical fit.
 
 Espressif specifies a 3.0–3.6 V supply and recommends a source capable of at

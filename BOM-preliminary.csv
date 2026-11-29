@@ -7,8 +7,8 @@ Q2,1,NPN transistor e.g. BC847,Proposed,ESP-controlled PNP base pull-down
 R_HEAT,1,1 kΩ 0603,Proposed,Series protection into HEAT conductor 2
 R_BIAS,2,TBD 0603,TBD,Fail-off transistor biasing
 DISP1,1,KEM-4021-BSR,Verify,Body measured 20.2 x 16.1 x 7.05 mm above PCB
-SW1 SW2,2,Right-angle pushbutton,Verify,Axis 5 mm above board underside and 4 mm protrusion
-SW3-SW5,3,Right-angle pushbutton,DNP,Optional original positions
+SW1 SW2 SW3,3,Right-angle pushbutton,Verify,OK / plus / minus; axis 5 mm above board underside and 4 mm protrusion
+SW4 SW5,2,Right-angle pushbutton,DNP,Reserved original positions
 J1,1,6-pin ribbon connector,Verify,Pin order measured; exact family/pitch unknown
 CIN_BULK,1,470 uF low-ESR,Proposed,Subject to startup/inrush test
 COUT_BULK,1,220–470 uF low-ESR,Proposed,Radio transient reservoir

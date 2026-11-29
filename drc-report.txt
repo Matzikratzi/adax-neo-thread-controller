@@ -1,5 +1,5 @@
 ** Drc report for adax-controller-revB.kicad_pcb **
-** Created on 2026-11-29T14:37:57+0100 **
+** Created on 2026-11-29T15:20:30+0100 **
 
 ** Found 21 DRC violations **
 [silk_edge_clearance]: Silkscreen clipped by board edge
@@ -70,14 +70,14 @@ VERIFY ADAX CURRENT)
 1k SERIES)
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(99.0000 mm, 20.0000 mm): Rectangle of SW4 on f.silkscreen
     @(89.5750 mm, 21.5000 mm): PCB text 'DO NOT FABRICATE: DISPLAY/SWITCH/CONNECTOR FOOTPRINTS TO VERIFY' on f.silkscreen
+    @(99.0000 mm, 20.0000 mm): Rectangle of SW4 on f.silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(89.5750 mm, 21.5000 mm): PCB text 'DO NOT FABRICATE: DISPLAY/SWITCH/CONNECTOR FOOTPRINTS TO VERIFY' on f.silkscreen
     @(74.0000 mm, 20.0000 mm): Rectangle of SW3 on f.silkscreen
+    @(89.5750 mm, 21.5000 mm): PCB text 'DO NOT FABRICATE: DISPLAY/SWITCH/CONNECTOR FOOTPRINTS TO VERIFY' on f.silkscreen
 
-** Found 8 unconnected pads **
+** Found 9 unconnected pads **
 [unconnected_items]: Missing connection between items
     Local override; error
     @(112.0000 mm, 46.0000 mm): PTH pad 4 [GND] of PS1
@@ -92,12 +92,16 @@ VERIFY ADAX CURRENT)
     @(112.0000 mm, 46.0000 mm): PTH pad 4 [GND] of PS1
 [unconnected_items]: Missing connection between items
     Local override; error
+    @(75.0000 mm, 24.3000 mm): PTH pad 1 [GND] of SW3
+    @(50.0000 mm, 24.3000 mm): PTH pad 1 [GND] of SW2
+[unconnected_items]: Missing connection between items
+    Local override; error
     @(50.0000 mm, 24.3000 mm): PTH pad 1 [GND] of SW2
     @(24.0000 mm, 24.3000 mm): PTH pad 1 [GND] of SW1
 [unconnected_items]: Missing connection between items
     Local override; error
+    @(75.0000 mm, 24.3000 mm): PTH pad 1 [GND] of SW3
     @(90.0000 mm, 48.0000 mm): PTH pad 3 [GND] of QDRV1
-    @(50.0000 mm, 24.3000 mm): PTH pad 1 [GND] of SW2
 [unconnected_items]: Missing connection between items
     Local override; error
     @(85.0000 mm, 48.0000 mm): PTH pad 2 [HEAT] of QDRV1
