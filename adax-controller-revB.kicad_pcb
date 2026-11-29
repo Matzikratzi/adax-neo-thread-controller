@@ -1301,13 +1301,13 @@
 		(layer "B.CrtYd")
 		(uuid "947bb73b-e46e-46a1-be99-3267454707bf")
 	)
-	(gr_text "4 mm GUIDE-RIB KEEPOUT\nBOTH SIDES"
+	(gr_text "4 mm COMPONENT KEEPOUT\nROUTING ALLOWED"
 		(at 40 42 90)
 		(layer "Cmts.User")
 		(uuid "5c162f31-adbf-47fc-b784-3d52a411706b")
 		(effects (font (size 0.8 0.8) (thickness 0.12)))
 	)
-	(gr_text "3 mm CLAMP KEEPOUT\nBOTH SIDES"
+	(gr_text "3 mm COMPONENT KEEPOUT\nROUTING ALLOWED"
 		(at 157.65 42 90)
 		(layer "Cmts.User")
 		(uuid "f222fa7a-4f45-43f4-95aa-319b117ee22d")
