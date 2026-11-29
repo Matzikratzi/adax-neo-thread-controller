@@ -8,7 +8,7 @@ board, triac and thermal protection.
 
 This revision is intentionally **not fabrication-ready**. The board outline,
 display body position, display height and button-axis positions are based on
-measurements from the original board. The populated switch footprint now uses
+measurements from the original board. All five populated switch footprints use
 Alps Alpine drawing 14 for SKHHLUA010/SKHHLVA010/SKHHLWA010, with SKHHLVA010
 as the preferred 1.57 N candidate. Its fit against the original plastic must
 still be checked with a real sample. The KEM-4021-BSR display pinout and the
@@ -81,8 +81,8 @@ button-side long edge along Y.
 - NTC read by the ESP ADC using a new precision divider and RC filter.
 - Active-high HEAT driver using a PNP high-side transistor controlled by an NPN,
   with a 1 kΩ series resistor and fail-off biasing.
-- Three populated buttons in the uppermost original positions: OK, plus and
-  minus. The remaining two original positions are reserved/DNP.
+- Five populated buttons in the original positions: OK, plus, minus, left and
+  right. Each has a dedicated ESP32 GPIO; interpretation is left to firmware.
 - OK is connected to a normal ESP GPIO, not directly to the ESP enable/reset
   pin. Firmware can therefore distinguish short and long presses and use a
   deliberate long press for restart, commissioning or another maintenance
@@ -148,7 +148,7 @@ markings or connectivity are verified.
 The project-local footprint `Adax_Custom:SW_Alps_SKHHLxA010_Side` follows
 Alps Alpine SKHH drawing 14:
 
-- preferred part: **SKHHLVA010**, 1.57 N;
+- preferred part for SW1–SW5: **SKHHLVA010**, 1.57 N;
 - interchangeable geometry: SKHHLUA010 (0.98 N) and SKHHLWA010 (2.55 N);
 - stem length: 5.85 mm;
 - electrical terminal pitch: 4.5 mm;
@@ -156,7 +156,21 @@ Alps Alpine SKHH drawing 14:
 - row spacing: 2.5 mm;
 - recommended PCB thickness: 1.6 mm.
 
-The footprint places the stem tip 4.0 mm beyond the board edge. The switch
+All five footprints place the stem tip 4.0 mm beyond the board edge. The switch
 body therefore starts 1.85 mm inside the board, matching the measured
 approximately 6 mm total stem and 4 mm overhang. This remains a candidate until
 a physical switch has been test-fitted.
+
+
+### Button GPIO names
+
+| Reference | Front-panel label | PCB net |
+|---|---|---|
+| SW1 | OK | `BTN_OK` |
+| SW2 | + | `BTN_PLUS` |
+| SW3 | − | `BTN_MINUS` |
+| SW4 | < | `BTN_LEFT` |
+| SW5 | > | `BTN_RIGHT` |
+
+These names describe only the physical controls. Short press, long press,
+repeat and menu behaviour will be defined in firmware.
