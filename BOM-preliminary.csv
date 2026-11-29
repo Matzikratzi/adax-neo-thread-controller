@@ -1,13 +1,13 @@
 Reference,Quantity,Provisional part,Status,Notes
 U1,1,ESP32-C6-MINI-1-H4/H8,Proposed,Thread/Matter module; actual KiCad footprint required
-U2,1,TPS61023DRLR,Proposed,2.8 V to 3.3 V boost; fit only after source load test
+U2,1,AP2112K-3.3,Development only,USB 5 V to 3.3 V LDO for bench development\nU3,1,TPS61023DRLR,Proposed,2.8 V to 3.3 V boost; fit only after source load test
 L1,1,1 uH shielded inductor,TBD,Select from TPS61023 datasheet design
 Q1,1,PNP transistor e.g. BC857,Proposed,High-side HEAT source from Adax 2.8 V
 Q2,1,NPN transistor e.g. BC847,Proposed,ESP-controlled PNP base pull-down
 R_HEAT,1,1 kΩ 0603,Proposed,Series protection into HEAT conductor 2
 R_BIAS,2,TBD 0603,TBD,Fail-off transistor biasing
 DISP1,1,KEM-4021-BSR,Verify,Body measured 20.2 x 16.1 x 7.05 mm above PCB
-SW1 SW2 SW3 SW4 SW5,5,Alps Alpine SKHHLVA010,Fit check,OK / plus / minus / left / right; each on a dedicated GPIO; 1.57 N; 5.85 mm stem; drawing 14 footprint with 4.5 mm electrical pitch 6.2 mm shell-anchor pitch and 2.5 mm row spacing; SKHHLUA010 is lighter-force alternative
+SW1 SW2 SW3 SW4 SW5,5,Alps Alpine SKHHLVA010,Fit check,OK / plus / minus / left / right; active low; 1.57 N; 5.85 mm stem\nR5 R6 R7 R8 R9,5,10 kΩ 0603,Proposed,External pull-ups for the five buttons\nC5 C6 C7 C8 C9,5,100 nF X7R 0603,Proposed,Hardware debounce for the five buttons\nJ2,1,1x4 OLED connector,Provisional,GND / 3V3 / SCL / SDA; footprint depends on selected OLED module\nR10 R11,2,4.7 kΩ 0603 DNP,Optional,I2C pull-ups; populate only if OLED module lacks pull-ups
 J1,1,Hirose DF13A-6P-1.25H(51),Identified,6-pin 1.25 mm right-angle SMT; 12.15 x 5.0 x 3.6 mm; replace THT placeholder with official SMT pattern
 CIN_BULK,1,470 uF low-ESR,Proposed,Subject to startup/inrush test
 COUT_BULK,1,220–470 uF low-ESR,Proposed,Radio transient reservoir
