@@ -1280,7 +1280,7 @@
 		(uuid "d91a7a8a-dd50-4ddb-bacd-c8d287a71c31")
 	)
 	(gr_rect
-		(start 20 61.2)
+		(start 156.15 20)
 		(end 159.15 64.2)
 		(stroke
 			(width 0.25)
@@ -1291,7 +1291,7 @@
 		(uuid "401c51fb-86bb-41fe-9f49-4176e19f6aed")
 	)
 	(gr_rect
-		(start 20 61.2)
+		(start 156.15 20)
 		(end 159.15 64.2)
 		(stroke
 			(width 0.25)
@@ -1307,8 +1307,8 @@
 		(uuid "5c162f31-adbf-47fc-b784-3d52a411706b")
 		(effects (font (size 0.8 0.8) (thickness 0.12)))
 	)
-	(gr_text "3 mm LOWER-EDGE COMPONENT KEEPOUT\nROUTING ALLOWED"
-		(at 89.575 62.7 0)
+	(gr_text "3 mm END COMPONENT KEEPOUT\nROUTING ALLOWED"
+		(at 157.65 42 90)
 		(layer "Cmts.User")
 		(uuid "f222fa7a-4f45-43f4-95aa-319b117ee22d")
 		(effects (font (size 0.7 0.7) (thickness 0.11)))
