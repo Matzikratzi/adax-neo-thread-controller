@@ -63,6 +63,9 @@ button-side long edge along Y.
 - Connector top to PCB underside: 5.15 mm; subtracting the measured 1.55 mm
   PCB gives 3.60 mm above the PCB, matching Hirose DF13A-6P-1.25H(51).
 - No mounting holes and no board cut-outs.
+- Electrical switch check: the two outer leads are normally open and close on
+  actuation; the two rear solder points are connected to the metal shell and
+  serve as mechanical anchors.
 
 ## Proposed electrical architecture
 
@@ -122,11 +125,13 @@ The component-side overview confirms:
 The solder-side overview confirms:
 
 - no components are mounted on the back side;
-- each side-actuated pushbutton uses four through-hole electrical terminals;
+- each side-actuated pushbutton has two normally-open electrical terminals
+  and two soldered mechanical shell tabs;
 - the display is through-hole with two rows of eight pins;
 - the ribbon connector and the active electronics are surface-mounted on the front;
-- the current two-pad switch placeholders must be replaced after measuring the
-  four-pin switch hole pattern.
+- the current two-pad switch placeholders must be replaced with two numbered
+  electrical pads plus two unnumbered mechanical shell pads. The shell pads
+  remain electrically unconnected unless an explicit EMC/ESD decision is made.
 
 Component identities inferred only from appearance remain provisional until their
 markings or connectivity are verified.
