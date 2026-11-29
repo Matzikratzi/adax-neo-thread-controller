@@ -8,10 +8,10 @@ board, triac and thermal protection.
 
 The Rev C **schematic is suitable for a current-limited bench prototype**, but
 the PCB is not yet released for fabrication. The board outline,
-display body position, display height and button-axis positions are based on
-measurements from the original board. The exact electrical footprint/pinout of
-the KEM-4021-BSR display, the exact right-angle switch footprint and the mating
-ribbon connector still require verification.
+original display-window position, display height and button-axis positions are
+based on measurements from the original board. The exact OLED module mounting,
+right-angle switch footprint and mating ribbon connector still require physical
+fit verification.
 
 The files were initially generated with KiCad 9, but **KiCad 10.0 is the
 project's target version**. Open and save them once with KiCad 10 before making
