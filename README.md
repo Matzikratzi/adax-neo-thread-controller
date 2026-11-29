@@ -52,6 +52,10 @@ button-side long edge along Y.
 - Button-axis X positions: 6, 32, 57, 82 and 108 mm.
 - Button-axis height: approximately 5 mm above PCB underside.
 - Button actuator: approximately 4 mm beyond the PCB edge.
+- Measured over the protruding switch leads: approximately 5 mm along the
+  button-side edge and 3 mm between the outer and inner rows. Allowing for
+  lead thickness suggests a preliminary nominal pitch near 4.5 × 2.5 mm;
+  verify before creating the production footprint.
 - Ribbon connector rear face: 30 mm from the button-side board edge.
 - Ribbon female-contact opening: approximately 8 mm.
 - Ribbon outer contact centres: approximately 6.5 mm measured, consistent
@@ -75,7 +79,11 @@ button-side long edge along Y.
   pin. Firmware can therefore distinguish short and long presses and use a
   deliberate long press for restart, commissioning or another maintenance
   function.
-- Existing two-digit display retained for mechanical fit.
+- Existing two-digit display retained as the mechanically simplest option.
+- Alternative display study: allow mutually exclusive population of the
+  original KEM-4021 seven-segment display or a small 0.66-inch I2C OLED.
+  The OLED needs a spacer/holder to replace the original display's mechanical
+  thickness and must be tested behind the existing front plastic.
 
 Espressif specifies a 3.0–3.6 V supply and recommends a source capable of at
 least 500 mA for the ESP32-C6 module. The measured 2.8 V must not be connected
