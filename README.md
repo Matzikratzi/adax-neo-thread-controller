@@ -8,9 +8,11 @@ board, triac and thermal protection.
 
 This revision is intentionally **not fabrication-ready**. The board outline,
 display body position, display height and button-axis positions are based on
-measurements from the original board. The exact electrical footprint/pinout of
-the KEM-4021-BSR display, the exact right-angle switch footprint and the mating
-ribbon connector still require verification.
+measurements from the original board. The populated switch footprint now uses
+Alps Alpine drawing 14 for SKHHLUA010/SKHHLVA010/SKHHLWA010, with SKHHLVA010
+as the preferred 1.57 N candidate. Its fit against the original plastic must
+still be checked with a real sample. The KEM-4021-BSR display pinout and the
+remaining electrical design also require verification.
 
 The files were initially generated with KiCad 9, but **KiCad 10.0 is the
 project's target version**. Open and save them once with KiCad 10 before making
@@ -51,11 +53,14 @@ button-side long edge along Y.
 - Display front: 8.6 mm above PCB underside, about 7.05 mm above PCB top.
 - Button-axis X positions: 6, 32, 57, 82 and 108 mm.
 - Button-axis height: approximately 5 mm above PCB underside.
-- Button actuator: approximately 4 mm beyond the PCB edge.
+- Button actuator: approximately 6 mm total stem length, of which approximately
+  4 mm extends beyond the PCB edge.
 - Measured over the protruding switch leads: approximately 5 mm along the
-  button-side edge and 3 mm between the outer and inner rows. Allowing for
-  lead thickness suggests a preliminary nominal pitch near 4.5 × 2.5 mm;
-  verify before creating the production footprint.
+  button-side edge and 3 mm between the outer and inner rows.
+- Alps Alpine drawing 14 for the 5.85 mm-stem SKHHLxA010 variants specifies
+  4.5 mm between the two electrical terminals, 6.2 mm between the two shell
+  anchors and 2.5 mm between those rows. This agrees closely with the measured
+  original switch.
 - Ribbon connector rear face: 30 mm from the button-side board edge.
 - Ribbon female-contact opening: approximately 8 mm.
 - Ribbon outer contact centres: approximately 6.5 mm measured, consistent
@@ -98,7 +103,8 @@ directly to the ESP module.
    loads and with a pulse load representative of the ESP32-C6.
 2. Verify the KEM-4021-BSR pin count, pitch, row spacing, common-anode/cathode
    configuration and complete segment pinout.
-3. Measure or identify the exact right-angle pushbutton footprint.
+3. Buy one SKHHLVA010 (or the geometrically identical SKHHLUA010) and perform
+   a physical fit check in the original plastic before releasing fabrication.
 4. Replace the obsolete through-hole placeholder with the manufacturer-recommended
    SMT land pattern for Hirose DF13A-6P-1.25H(51), then verify its orientation and pin 1.
 5. Check antenna clearance against the plastic cover and radiator metal.
@@ -129,9 +135,28 @@ The solder-side overview confirms:
   and two soldered mechanical shell tabs;
 - the display is through-hole with two rows of eight pins;
 - the ribbon connector and the active electronics are surface-mounted on the front;
-- the current two-pad switch placeholders must be replaced with two numbered
-  electrical pads plus two unnumbered mechanical shell pads. The shell pads
-  remain electrically unconnected unless an explicit EMC/ESD decision is made.
+- the populated switch positions now use two numbered electrical pads plus two
+  unnumbered mechanical shell pads based on Alps Alpine drawing 14. The shell
+  pads remain electrically unconnected unless an explicit EMC/ESD decision is made.
 
 Component identities inferred only from appearance remain provisional until their
 markings or connectivity are verified.
+
+
+## Switch candidate
+
+The project-local footprint `Adax_Custom:SW_Alps_SKHHLxA010_Side` follows
+Alps Alpine SKHH drawing 14:
+
+- preferred part: **SKHHLVA010**, 1.57 N;
+- interchangeable geometry: SKHHLUA010 (0.98 N) and SKHHLWA010 (2.55 N);
+- stem length: 5.85 mm;
+- electrical terminal pitch: 4.5 mm;
+- shell-anchor pitch: 6.2 mm;
+- row spacing: 2.5 mm;
+- recommended PCB thickness: 1.6 mm.
+
+The footprint places the stem tip 4.0 mm beyond the board edge. The switch
+body therefore starts 1.85 mm inside the board, matching the measured
+approximately 6 mm total stem and 4 mm overhang. This remains a candidate until
+a physical switch has been test-fitted.
