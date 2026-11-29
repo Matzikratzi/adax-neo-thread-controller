@@ -1,0 +1,84 @@
+# Adax Neo Basic controller – Rev B
+
+This KiCad project is the first mechanically measured replacement-board study
+for the Adax Neo Basic user-interface PCB. It keeps the original isolated power
+board, triac and thermal protection.
+
+## Status
+
+This revision is intentionally **not fabrication-ready**. The board outline,
+display body position, display height and button-axis positions are based on
+measurements from the original board. The exact electrical footprint/pinout of
+the KEM-4021-BSR display, the exact right-angle switch footprint and the mating
+ribbon connector still require verification.
+
+The files were initially generated with KiCad 9, but **KiCad 10.0 is the
+project's target version**. Open and save them once with KiCad 10 before making
+the next electrical revision; after that, do not save the project with an older
+KiCad release. The current PCB is useful for:
+
+- checking the 139.15 × 44.20 mm outline;
+- printing a 1:1 mechanical template;
+- checking display and button alignment in the plastic cover;
+- reviewing the proposed placement of the ESP32-C6, power block and HEAT driver.
+
+Do not order assembled boards from this revision.
+
+## Measured interface
+
+| Ribbon conductor, red stripe = 1 | Function | Measurement |
+|---:|---|---|
+| 1 | GND | Reference used for live measurements |
+| 2 | HEAT | 0 V off; 2.772 V on with original controller |
+| 3 | NTC A | 10.2 kΩ to conductor 6 at room temperature |
+| 4 | RTC backup | 2.538–2.550 V with original controller |
+| 5 | Adax supply | 2.80–2.81 V |
+| 6 | NTC B | Together with conductor 3 forms the NTC |
+
+With the original controller disconnected, a 10 kΩ resistor from conductor 5
+to conductor 2 turned on the heater at about 410 W. The voltage across the
+10 kΩ resistor was 1.4–1.5 V, corresponding to about 140–150 µA. A final driver
+should therefore source conductor 2 from conductor 5 and default to open/off.
+
+## Mechanical coordinates
+
+Coordinates are measured from the short end called `top` along X and from the
+button-side long edge along Y.
+
+- PCB: 139.15 × 44.20 mm, measured thickness 1.55 mm; specify 1.6 mm.
+- Display body: X = 36.50…52.60 mm, Y = 6.70…26.90 mm.
+- Display centre: X = 44.55 mm, Y = 16.80 mm.
+- Display front: 8.6 mm above PCB underside, about 7.05 mm above PCB top.
+- Button-axis X positions: 6, 32, 57, 82 and 108 mm.
+- Button-axis height: approximately 5 mm above PCB underside.
+- Button actuator: approximately 4 mm beyond the PCB edge.
+- No mounting holes and no board cut-outs.
+
+## Proposed electrical architecture
+
+- ESP32-C6-MINI-1 for Matter over Thread.
+- A 2.8 V to 3.3 V boost stage, provisionally TPS61023, only after the Adax
+  supply has passed a load/transient test.
+- Optional external development-power input selected by solder jumper.
+- NTC read by the ESP ADC using a new precision divider and RC filter.
+- Active-high HEAT driver using a PNP high-side transistor controlled by an NPN,
+  with a 1 kΩ series resistor and fail-off biasing.
+- Two populated buttons (minus and plus); three optional/DNP button positions.
+- Existing two-digit display retained for mechanical fit.
+
+Espressif specifies a 3.0–3.6 V supply and recommends a source capable of at
+least 500 mA for the ESP32-C6 module. The measured 2.8 V must not be connected
+directly to the ESP module.
+
+## Remaining measurements before fabrication
+
+1. Load-test Adax conductor 5 while logging voltage, preferably with stepped
+   loads and with a pulse load representative of the ESP32-C6.
+2. Verify the KEM-4021-BSR pin count, pitch, row spacing, common-anode/cathode
+   configuration and complete segment pinout.
+3. Measure or identify the exact right-angle pushbutton footprint.
+4. Identify the mating six-pin ribbon connector or choose a soldered-cable
+   termination.
+5. Check antenna clearance against the plastic cover and radiator metal.
+6. Add the complete schematic, actual ESP footprint, boost layout, routed PCB,
+   ground pours, test points and production files.
