@@ -103,6 +103,30 @@ button-side long edge along Y.
   The OLED needs a spacer/holder to replace the original display's mechanical
   thickness and must be tested behind the existing front plastic.
 
+### ESP32-C6 GPIO allocation
+
+| GPIO | Function |
+|---:|---|
+| 0 | NTC ADC input; analog front-end still pending |
+| 6 | OLED SDA |
+| 7 | OLED SCL |
+| 12 | USB D- |
+| 13 | USB D+ |
+| 14 | Status LED, optional |
+| 16 | UART TX test point |
+| 17 | UART RX test point |
+| 18 | OK button |
+| 19 | Plus button |
+| 20 | Minus button |
+| 21 | Left button |
+| 22 | Right button |
+| 23 | HEAT command; driver stage still pending |
+
+Each button is active-low and has a 10 kΩ external pull-up to 3.3 V and a
+100 nF capacitor to ground. The provisional OLED connector exposes GND, 3.3 V,
+SCL and SDA. Optional 4.7 kΩ I²C pull-ups are marked DNP because many OLED
+modules already carry pull-ups.
+
 Espressif specifies a 3.0–3.6 V supply and recommends a source capable of at
 least 500 mA for the ESP32-C6 module. The measured 2.8 V must not be connected
 directly to the ESP module.
