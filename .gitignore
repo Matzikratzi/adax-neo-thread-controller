@@ -1,0 +1,21 @@
+# KiCad generated files
+*-backups/
+*.lck
+*.kicad_prl
+*.kicad_sch-bak
+*.kicad_pcb-bak
+fp-info-cache
+
+# Fabrication/output folders
+fabrication/
+gerbers/
+
+# Editor and OS files
+.DS_Store
+*~
+*.swp
+
+# Firmware build output
+.pio/
+build/
+

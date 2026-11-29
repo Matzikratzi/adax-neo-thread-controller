@@ -1,0 +1,16 @@
+Reference,Quantity,Provisional part,Status,Notes
+U1,1,ESP32-C6-MINI-1-H4/H8,Proposed,Thread/Matter module; actual KiCad footprint required
+U2,1,TPS61023DRLR,Proposed,2.8 V to 3.3 V boost; fit only after source load test
+L1,1,1 uH shielded inductor,TBD,Select from TPS61023 datasheet design
+Q1,1,PNP transistor e.g. BC857,Proposed,High-side HEAT source from Adax 2.8 V
+Q2,1,NPN transistor e.g. BC847,Proposed,ESP-controlled PNP base pull-down
+R_HEAT,1,1 kΩ 0603,Proposed,Series protection into HEAT conductor 2
+R_BIAS,2,TBD 0603,TBD,Fail-off transistor biasing
+DISP1,1,KEM-4021-BSR,Verify,Body measured 20.2 x 16.1 x 7.05 mm above PCB
+SW1 SW2,2,Right-angle pushbutton,Verify,Axis 5 mm above board underside and 4 mm protrusion
+SW3-SW5,3,Right-angle pushbutton,DNP,Optional original positions
+J1,1,6-pin ribbon connector,Verify,Pin order measured; exact family/pitch unknown
+CIN_BULK,1,470 uF low-ESR,Proposed,Subject to startup/inrush test
+COUT_BULK,1,220–470 uF low-ESR,Proposed,Radio transient reservoir
+R_NTC,1,10 kΩ 0.1% low-TCR,Proposed,NTC divider
+C_NTC,1,100 nF X7R,Proposed,ADC low-pass filter
