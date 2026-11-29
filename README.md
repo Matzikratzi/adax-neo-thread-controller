@@ -93,3 +93,21 @@ directly to the ESP module.
 5. Check antenna clearance against the plastic cover and radiator metal.
 6. Add the complete schematic, actual ESP footprint, boost layout, routed PCB,
    ground pours, test points and production files.
+
+## Original board reference
+
+![Original Adax Neo Basic UI board, component side](docs/photos/original-ui-board-component-side.jpg)
+
+The component-side overview confirms:
+
+- five identical side-actuated right-angle pushbuttons;
+- a two-digit KEM-4021-family seven-segment display;
+- one 64-pin main controller with unresolved marking/function;
+- one small 8-pin NXP device beside a watch crystal, probably the RTC section;
+- the identified six-position Hirose DF13A right-angle SMT ribbon connector;
+- resistor arrays, indicator LEDs, decoupling parts and factory test/programming pads;
+- no separate ambient-temperature sensor on this PCB; the NTC arrives through
+  the ribbon interface.
+
+Component identities inferred only from appearance remain provisional until their
+markings or connectivity are verified.
