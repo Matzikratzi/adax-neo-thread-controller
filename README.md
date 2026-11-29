@@ -55,7 +55,9 @@ button-side long edge along Y.
 - Ribbon connector rear face: 30 mm from the button-side board edge.
 - Ribbon female-contact opening: approximately 8 mm.
 - Ribbon outer contact centres: approximately 6.5 mm measured, consistent
-  with six positions at 1.27 mm pitch (nominal span 6.35 mm).
+  with six positions at 1.25 mm pitch (nominal span 6.25 mm).
+- Connector top to PCB underside: 5.15 mm; subtracting the measured 1.55 mm
+  PCB gives 3.60 mm above the PCB, matching Hirose DF13A-6P-1.25H(51).
 - No mounting holes and no board cut-outs.
 
 ## Proposed electrical architecture
@@ -86,8 +88,8 @@ directly to the ESP module.
 2. Verify the KEM-4021-BSR pin count, pitch, row spacing, common-anode/cathode
    configuration and complete segment pinout.
 3. Measure or identify the exact right-angle pushbutton footprint.
-4. Identify the exact family and lead geometry of the preliminary 6-position,
-   1.27 mm ribbon connector, or choose a soldered-cable termination.
+4. Replace the obsolete through-hole placeholder with the manufacturer-recommended
+   SMT land pattern for Hirose DF13A-6P-1.25H(51), then verify its orientation and pin 1.
 5. Check antenna clearance against the plastic cover and radiator metal.
 6. Add the complete schematic, actual ESP footprint, boost layout, routed PCB,
    ground pours, test points and production files.

@@ -9,7 +9,7 @@ R_BIAS,2,TBD 0603,TBD,Fail-off transistor biasing
 DISP1,1,KEM-4021-BSR,Verify,Body measured 20.2 x 16.1 x 7.05 mm above PCB
 SW1 SW2 SW3,3,Right-angle pushbutton,Verify,OK / plus / minus; axis 5 mm above board underside and 4 mm protrusion
 SW4 SW5,2,Right-angle pushbutton,DNP,Reserved original positions
-J1,1,6-pin ribbon connector 1.27 mm preliminary,Verify,Outer contact centres measured about 6.5 mm; exact family and lead geometry unknown
+J1,1,Hirose DF13A-6P-1.25H(51),Identified,6-pin 1.25 mm right-angle SMT; 12.15 x 5.0 x 3.6 mm; replace THT placeholder with official SMT pattern
 CIN_BULK,1,470 uF low-ESR,Proposed,Subject to startup/inrush test
 COUT_BULK,1,220–470 uF low-ESR,Proposed,Radio transient reservoir
 R_NTC,1,10 kΩ 0.1% low-TCR,Proposed,NTC divider

@@ -541,7 +541,7 @@
 				)
 			)
 		)
-		(property "Value" "ADAX_RIBBON_6P_1.27MM_PRELIMINARY"
+		(property "Value" "DF13A-6P-1.25H(51)_SMT_FOOTPRINT_TODO"
 			(at 3.175 3 0)
 			(layer "F.Fab")
 			(uuid "33a5951f-92d5-47d7-b612-a6e150bccb25")
