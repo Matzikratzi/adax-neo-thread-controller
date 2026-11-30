@@ -1,0 +1,49 @@
+** Drc report for adax-ribbon-breakout.kicad_pcb **
+** Created on 2026-11-30T07:58:35+0100 **
+
+** Found 12 DRC violations **
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(20.0000 mm, 20.0000 mm): Rectangle on Edge.Cuts
+    @(20.0000 mm, 35.0000 mm): Reference field of J1
+[lib_footprint_issues]: The current configuration does not include the footprint library 'Custom'.
+    Local override; warning
+    @(27.0000 mm, 35.0000 mm): Footprint J1
+[lib_footprint_issues]: The current configuration does not include the footprint library 'Custom'.
+    Local override; warning
+    @(45.0000 mm, 25.0000 mm): Footprint TP1-TP6
+[lib_footprint_issues]: The current configuration does not include the footprint library 'Custom'.
+    Local override; warning
+    @(65.0000 mm, 25.0000 mm): Footprint J2
+[lib_footprint_issues]: The current configuration does not include the footprint library 'MountingHole'.
+    Local override; warning
+    @(71.0000 mm, 24.0000 mm): Footprint H1
+[lib_footprint_issues]: The current configuration does not include the footprint library 'MountingHole'.
+    Local override; warning
+    @(71.0000 mm, 46.0000 mm): Footprint H2
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7500 mm)
+    Rule: board setup constraints silk text height; warning
+    @(27.0000 mm, 25.0000 mm): PCB text 'RED STRIPE / PIN 1' on f.silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(27.0000 mm, 25.0000 mm): PCB text 'RED STRIPE / PIN 1' on f.silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(62.5000 mm, 48.0000 mm): PCB text 'LOAD ONLY BETWEEN 5 AND 1' on b.silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(24.5000 mm, 41.0750 mm): Rectangle of J1 on f.silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(47.5000 mm, 22.0000 mm): PCB text 'ADAX RIBBON BREAKOUT  Rev A' on f.silkscreen
+    @(45.0000 mm, 23.0000 mm): Reference field of TP1-TP6
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(27.0000 mm, 25.0000 mm): PCB text 'RED STRIPE / PIN 1' on f.silkscreen
+    @(24.5000 mm, 41.0750 mm): Rectangle of J1 on f.silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
