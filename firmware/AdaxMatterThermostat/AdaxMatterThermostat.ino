@@ -1,24 +1,25 @@
 /*
- * Adax Neo Basic room thermostat
+ * Adax Neo Basic room thermostat - ESP32-C6-Zero bench prototype.
  *
- * Matter over Wi-Fi thermostat for ESP32-C6-Zero.
+ * Matter over Wi-Fi plus a temporary HTTP diagnostics/tuning page.
  * The Adax radiator remains unmodified and set to its own safe fallback
- * temperature (typically 20 C).  This controller suppresses heating by warming
+ * temperature (typically 20 C). This controller suppresses heating by warming
  * the Adax intake-air NTC with a 100 ohm resistor switched by a 2N7000.
  *
- * Hardware (prototype):
+ * Hardware:
  *   GPIO2 -> 220 ohm -> 2N7000 gate; 10k gate-to-GND
  *   5V -> 100 ohm / 1 W heater -> 2N7000 drain; source -> GND
  *   3V3 -> 10k 1% -> GPIO3 -> room 10k B3950 NTC -> GND
- *   3V3 -> 10k 1% -> GPIO4 -> spoof 10k B3950 NTC -> GND
+ *   3V3 -> 10k 1% -> GPIO4 -> local 10k B3950 NTC -> GND
  *   100 nF from each ADC input to GND
  *
- * IMPORTANT: LOW on HEATER_PIN is the fail-safe state.  A dead controller,
- * broken sensor or missing USB supply leaves the Adax thermostat in control.
+ * IMPORTANT: LOW on HEATER_PIN is the fail-safe state.
  */
 
 #include <Arduino.h>
 #include <Matter.h>
+#include <WebServer.h>
+#include <WiFi.h>
 #include <math.h>
 
 namespace hw {
@@ -30,38 +31,29 @@ constexpr uint8_t RESET_BUTTON_PIN = BOOT_PIN;
 
 namespace cfg {
 constexpr uint32_t SERIAL_BAUD = 115200;
-
-// ADC and thermistors
 constexpr float ADC_SUPPLY_MV = 3300.0f;  // Measure 3V3 and tune if needed.
-constexpr uint16_t SAMPLES_PER_SECOND = 2000;
-constexpr uint32_t SAMPLE_INTERVAL_US = 1000000UL / SAMPLES_PER_SECOND;
 constexpr float FIXED_RESISTOR_OHM = 10000.0f;
 constexpr float NTC_R25_OHM = 10000.0f;
 constexpr float NTC_BETA_K = 3950.0f;
 constexpr float NTC_T0_K = 25.0f + 273.15f;
-constexpr float FILTER_ALPHA = 0.10f;
-
-// Room regulation
 constexpr float DEFAULT_SETPOINT_C = 6.0f;
 constexpr float FALLBACK_SETPOINT_C = 7.0f;
-constexpr float ROOM_HYSTERESIS_C = 0.25f;
-
-// The local NTC regulates the little spoof heater around this temperature.
-// Tune after measuring the real mechanical arrangement.
-constexpr float SPOOF_TARGET_C = 30.0f;
-constexpr float SPOOF_HYSTERESIS_C = 0.5f;
+constexpr float DEFAULT_ROOM_HYSTERESIS_C = 0.25f;
+constexpr float DEFAULT_SPOOF_TARGET_C = 30.0f;
+constexpr float DEFAULT_SPOOF_HYSTERESIS_C = 0.5f;
 constexpr float SPOOF_HARD_LIMIT_C = 35.0f;
-
+constexpr uint32_t SENSOR_INTERVAL_MS = 1000;
 constexpr uint32_t MATTER_REPORT_INTERVAL_MS = 10000;
+constexpr bool ENABLE_DEBUG_WEB = true;
 }
 
 MatterThermostat thermostat;
 MatterTemperatureSensor spoofTemperature;
 MatterButton resetButton;
+WebServer webServer(80);
 
 struct SensorState {
-  uint64_t sum = 0;
-  uint16_t count = 0;
+  uint32_t millivolts = 0;
   float temperatureC = NAN;
   bool valid = false;
 };
@@ -69,71 +61,46 @@ struct SensorState {
 SensorState roomSensor;
 SensorState spoofSensor;
 
+float roomHysteresisC = cfg::DEFAULT_ROOM_HYSTERESIS_C;
+float spoofTargetC = cfg::DEFAULT_SPOOF_TARGET_C;
+float spoofHysteresisC = cfg::DEFAULT_SPOOF_HYSTERESIS_C;
 bool blockRadiator = false;
 bool heaterOn = false;
-uint32_t lastSampleUs = 0;
+bool webStarted = false;
+uint32_t lastSensorMs = 0;
 uint32_t lastMatterReportMs = 0;
 
 static float millivoltsToTemperatureC(float millivolts) {
-  // Divider: 3V3 -- fixed 10k -- ADC -- NTC -- GND.
-  // analogReadMilliVolts() applies the ESP32-C6 ADC calibration.  A raw
-  // 0..4095 value must NOT be treated as 0..3.3 V at 11 dB attenuation.
-  if (!(millivolts > 1.0f &&
-        millivolts < cfg::ADC_SUPPLY_MV - 1.0f)) {
+  if (!(millivolts > 1.0f && millivolts < cfg::ADC_SUPPLY_MV - 1.0f)) {
     return NAN;
   }
 
-  const float resistance =
-    cfg::FIXED_RESISTOR_OHM * millivolts /
-    (cfg::ADC_SUPPLY_MV - millivolts);
+  const float resistance = cfg::FIXED_RESISTOR_OHM * millivolts /
+                           (cfg::ADC_SUPPLY_MV - millivolts);
   if (!(resistance > 100.0f && resistance < 1000000.0f)) {
     return NAN;
   }
 
-  const float invT =
-    (1.0f / cfg::NTC_T0_K) +
-    (logf(resistance / cfg::NTC_R25_OHM) / cfg::NTC_BETA_K);
+  const float invT = (1.0f / cfg::NTC_T0_K) +
+                     logf(resistance / cfg::NTC_R25_OHM) / cfg::NTC_BETA_K;
   return (1.0f / invT) - 273.15f;
 }
 
-static void finishSecond(SensorState &sensor) {
-  const float meanMillivolts =
-    static_cast<float>(sensor.sum) / sensor.count;
-  const float measured = millivoltsToTemperatureC(meanMillivolts);
-
-  sensor.sum = 0;
-  sensor.count = 0;
-
-  if (!isfinite(measured) || measured < -40.0f || measured > 100.0f) {
-    sensor.valid = false;
-    return;
-  }
-
-  if (!sensor.valid) {
-    sensor.temperatureC = measured;
-  } else {
-    sensor.temperatureC +=
-      cfg::FILTER_ALPHA * (measured - sensor.temperatureC);
-  }
-  sensor.valid = true;
+static void readSensor(uint8_t pin, SensorState &sensor) {
+  sensor.millivolts = analogReadMilliVolts(pin);  // Deliberately one sample.
+  const float measured = millivoltsToTemperatureC(sensor.millivolts);
+  sensor.valid = isfinite(measured) && measured >= -40.0f && measured <= 100.0f;
+  sensor.temperatureC = sensor.valid ? measured : NAN;
 }
 
 static void sampleSensors() {
-  const uint32_t now = micros();
-  if (static_cast<uint32_t>(now - lastSampleUs) < cfg::SAMPLE_INTERVAL_US) {
+  const uint32_t now = millis();
+  if (static_cast<uint32_t>(now - lastSensorMs) < cfg::SENSOR_INTERVAL_MS) {
     return;
   }
-  lastSampleUs += cfg::SAMPLE_INTERVAL_US;
-
-  roomSensor.sum += analogReadMilliVolts(hw::ROOM_NTC_PIN);
-  spoofSensor.sum += analogReadMilliVolts(hw::SPOOF_NTC_PIN);
-  roomSensor.count++;
-  spoofSensor.count++;
-
-  if (roomSensor.count >= cfg::SAMPLES_PER_SECOND) {
-    finishSecond(roomSensor);
-    finishSecond(spoofSensor);
-  }
+  lastSensorMs = now;
+  readSensor(hw::ROOM_NTC_PIN, roomSensor);
+  readSensor(hw::SPOOF_NTC_PIN, spoofSensor);
 }
 
 static void setHeater(bool on) {
@@ -142,8 +109,8 @@ static void setHeater(bool on) {
 }
 
 static void updateControl() {
-  // Fail warm: without two plausible sensor values the spoof heater is off,
-  // allowing the Adax thermostat to heat using its own 20 C setting.
+  // Fail warm: invalid sensors turn the spoof heater off and return control
+  // to the unmodified Adax thermostat.
   if (!roomSensor.valid || !spoofSensor.valid) {
     blockRadiator = false;
     setHeater(false);
@@ -151,21 +118,16 @@ static void updateControl() {
   }
 
   const auto mode = thermostat.getMode();
-
   if (mode == MatterThermostat::THERMOSTAT_MODE_OFF) {
-    // Matter OFF means suppress the radiator.
     blockRadiator = true;
   } else if (mode == MatterThermostat::THERMOSTAT_MODE_HEAT) {
     const float setpoint = thermostat.getHeatingSetpoint();
-
-    if (roomSensor.temperatureC <= setpoint - cfg::ROOM_HYSTERESIS_C) {
+    if (roomSensor.temperatureC <= setpoint - roomHysteresisC) {
       blockRadiator = false;
-    } else if (roomSensor.temperatureC >= setpoint + cfg::ROOM_HYSTERESIS_C) {
+    } else if (roomSensor.temperatureC >= setpoint + roomHysteresisC) {
       blockRadiator = true;
     }
   } else {
-    // Unsupported Matter mode: safest behaviour for the building is Adax local
-    // control, not indefinite suppression.
     blockRadiator = false;
   }
 
@@ -174,44 +136,114 @@ static void updateControl() {
     return;
   }
 
-  // Hard thermal protection has priority.
   if (spoofSensor.temperatureC >= cfg::SPOOF_HARD_LIMIT_C) {
     setHeater(false);
-    return;
-  }
-
-  // Slow bang-bang regulation of the small resistor heater.
-  if (spoofSensor.temperatureC <=
-      cfg::SPOOF_TARGET_C - cfg::SPOOF_HYSTERESIS_C) {
+  } else if (spoofSensor.temperatureC <= spoofTargetC - spoofHysteresisC) {
     setHeater(true);
-  } else if (spoofSensor.temperatureC >=
-             cfg::SPOOF_TARGET_C + cfg::SPOOF_HYSTERESIS_C) {
+  } else if (spoofSensor.temperatureC >= spoofTargetC + spoofHysteresisC) {
     setHeater(false);
   }
 }
 
-static void publishMatterTemperatures() {
-  if (!roomSensor.valid || !spoofSensor.valid) {
+static String temperatureText(const SensorState &sensor) {
+  return sensor.valid ? String(sensor.temperatureC, 2) : String("invalid");
+}
+
+static void sendWebPage(const String &message = String()) {
+  String page;
+  page.reserve(2500);
+  page += F("<!doctype html><html><head><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width'>"
+            "<meta http-equiv='refresh' content='5'>"
+            "<title>Adax thermostat</title>"
+            "<style>body{font-family:sans-serif;max-width:42rem;margin:2rem auto;"
+            "padding:0 1rem}table{border-collapse:collapse}td{padding:.25rem 1rem .25rem 0}"
+            "input{width:7rem}button{margin-top:1rem;padding:.5rem 1rem}</style>"
+            "</head><body><h1>Adax thermostat</h1>");
+  if (message.length()) {
+    page += F("<p><b>"); page += message; page += F("</b></p>");
+  }
+  page += F("<table>");
+  page += F("<tr><td>Room</td><td>"); page += temperatureText(roomSensor);
+  page += F(" C (ADC "); page += roomSensor.millivolts; page += F(" mV)</td></tr>");
+  page += F("<tr><td>Local sensor</td><td>"); page += temperatureText(spoofSensor);
+  page += F(" C (ADC "); page += spoofSensor.millivolts; page += F(" mV)</td></tr>");
+  page += F("<tr><td>Matter setpoint</td><td>");
+  page += String(thermostat.getHeatingSetpoint(), 2); page += F(" C</td></tr>");
+  page += F("<tr><td>Block radiator</td><td>"); page += blockRadiator ? "yes" : "no";
+  page += F("</td></tr><tr><td>Small heater</td><td>"); page += heaterOn ? "on" : "off";
+  page += F("</td></tr><tr><td>Hard limit</td><td>35.00 C</td></tr></table>");
+
+  page += F("<h2>Temporary tuning</h2><form action='/settings' method='post'>"
+            "<p><label>Setpoint C <input name='setpoint' type='number' step='0.1' value='");
+  page += String(thermostat.getHeatingSetpoint(), 2);
+  page += F("'></label></p><p><label>Room hysteresis C <input name='room_hyst' "
+            "type='number' min='0.05' max='5' step='0.05' value='");
+  page += String(roomHysteresisC, 2);
+  page += F("'></label></p><p><label>Local target C <input name='spoof_target' "
+            "type='number' min='20' max='34' step='0.1' value='");
+  page += String(spoofTargetC, 2);
+  page += F("'></label></p><p><label>Local hysteresis C <input name='spoof_hyst' "
+            "type='number' min='0.1' max='5' step='0.1' value='");
+  page += String(spoofHysteresisC, 2);
+  page += F("'></label></p><button type='submit'>Apply</button></form>"
+            "<p>Settings are intentionally lost at restart.</p></body></html>");
+  webServer.send(200, "text/html; charset=utf-8", page);
+}
+
+static bool readBoundedArg(const char *name, float minimum, float maximum,
+                           float &destination) {
+  if (!webServer.hasArg(name)) return false;
+  const float value = webServer.arg(name).toFloat();
+  if (!isfinite(value) || value < minimum || value > maximum) return false;
+  destination = value;
+  return true;
+}
+
+static void handleSettings() {
+  float setpoint = thermostat.getHeatingSetpoint();
+  bool ok = readBoundedArg("setpoint", 5.0f, 35.0f, setpoint);
+  ok &= readBoundedArg("room_hyst", 0.05f, 5.0f, roomHysteresisC);
+  ok &= readBoundedArg("spoof_target", 20.0f, 34.0f, spoofTargetC);
+  ok &= readBoundedArg("spoof_hyst", 0.1f, 5.0f, spoofHysteresisC);
+  if (ok) ok = thermostat.setHeatingSetpoint(setpoint);
+  if (!ok) {
+    webServer.send(400, "text/plain", "Invalid or rejected setting");
     return;
   }
+  // Redirect so the five-second page refresh does not repeat the POST.
+  webServer.sendHeader("Location", "/", true);
+  webServer.send(303, "text/plain", "Settings applied");
+}
 
-  thermostat.setLocalTemperature(roomSensor.temperatureC);
-  spoofTemperature.setTemperature(spoofSensor.temperatureC);
+static void startWebServerIfReady() {
+  if (!cfg::ENABLE_DEBUG_WEB || webStarted || WiFi.status() != WL_CONNECTED) return;
+  webServer.on("/", HTTP_GET, []() { sendWebPage(); });
+  webServer.on("/settings", HTTP_POST, handleSettings);
+  webServer.onNotFound([]() { webServer.send(404, "text/plain", "Not found"); });
+  webServer.begin();
+  webStarted = true;
+  Serial.print("Debug web page: http://");
+  Serial.print(WiFi.localIP());
+  Serial.println("/");
+}
 
-  Serial.printf(
-    "Room %.2f C, spoof %.2f C, setpoint %.2f C, block %s, heater %s\n",
-    roomSensor.temperatureC,
-    spoofSensor.temperatureC,
-    thermostat.getHeatingSetpoint(),
-    blockRadiator ? "yes" : "no",
-    heaterOn ? "on" : "off"
-  );
+static void publishMatterTemperatures() {
+  if (roomSensor.valid && spoofSensor.valid) {
+    thermostat.setLocalTemperature(roomSensor.temperatureC);
+    spoofTemperature.setTemperature(spoofSensor.temperatureC);
+  }
+  Serial.printf("Room %s C (%lu mV), local %s C (%lu mV), setpoint %.2f C, "
+                "block %s, heater %s\n",
+                temperatureText(roomSensor).c_str(), roomSensor.millivolts,
+                temperatureText(spoofSensor).c_str(), spoofSensor.millivolts,
+                thermostat.getHeatingSetpoint(), blockRadiator ? "yes" : "no",
+                heaterOn ? "on" : "off");
 }
 
 void setup() {
   pinMode(hw::HEATER_PIN, OUTPUT);
-  setHeater(false);  // Must happen before network or Matter startup.
-
+  setHeater(false);
   Serial.begin(cfg::SERIAL_BAUD);
   delay(200);
   Serial.println("\nAdax Matter thermostat starting");
@@ -219,58 +251,44 @@ void setup() {
   analogReadResolution(12);
   analogSetPinAttenuation(hw::ROOM_NTC_PIN, ADC_11db);
   analogSetPinAttenuation(hw::SPOOF_NTC_PIN, ADC_11db);
-
   resetButton.begin(hw::RESET_BUTTON_PIN);
 
-  // On ESP32-C6 the Arduino Matter image supports Wi-Fi and BLE
-  // commissioning. Network selection must precede endpoint creation.
-  if (!Matter.selectNetwork(MATTER_NETWORK_WIFI)) {
+  if (!Matter.selectNetwork(MATTER_NETWORK_WIFI))
     Serial.println("Could not select Matter over Wi-Fi");
-  }
-
-  if (!thermostat.begin(
-        MatterThermostat::THERMOSTAT_SEQ_OP_HEATING,
-        MatterThermostat::THERMOSTAT_AUTO_MODE_DISABLED)) {
+  if (!thermostat.begin(MatterThermostat::THERMOSTAT_SEQ_OP_HEATING,
+                        MatterThermostat::THERMOSTAT_AUTO_MODE_DISABLED))
     Serial.println("Could not create Matter thermostat endpoint");
-  }
-
-  if (!spoofTemperature.begin(0.0)) {
-    Serial.println("Could not create spoof-temperature endpoint");
-  }
+  if (!spoofTemperature.begin(0.0))
+    Serial.println("Could not create local-temperature endpoint");
 
   matterSetExampleIdentity("Adax Thermostat");
-
   if (!Matter.begin()) {
     Serial.println("Matter stack failed to start");
-    while (true) {
-      delay(1000);
-    }
+    while (true) delay(1000);
   }
-
   matterWaitUntilReady();
 
   thermostat.setMode(MatterThermostat::THERMOSTAT_MODE_HEAT);
   if (!thermostat.setHeatingSetpoint(cfg::DEFAULT_SETPOINT_C)) {
-    // Some Matter controllers/endpoints enforce the common 7 C minimum.
     Serial.println("6 C rejected; using 7 C until limits are adjusted");
     thermostat.setHeatingSetpoint(cfg::FALLBACK_SETPOINT_C);
   }
-
-  lastSampleUs = micros();
+  lastSensorMs = millis() - cfg::SENSOR_INTERVAL_MS;  // First reading now.
+  startWebServerIfReady();
 }
 
 void loop() {
   matterRestartIfNoFabric();
-  sampleSensors();
+  startWebServerIfReady();
+  if (webStarted) webServer.handleClient();
 
-  // Control is local and is evaluated continuously; Matter is only the user
-  // interface and does not sit in the safety/control loop.
+  sampleSensors();
   updateControl();
 
-  const uint32_t nowMs = millis();
-  if (static_cast<uint32_t>(nowMs - lastMatterReportMs) >=
+  const uint32_t now = millis();
+  if (static_cast<uint32_t>(now - lastMatterReportMs) >=
       cfg::MATTER_REPORT_INTERVAL_MS) {
-    lastMatterReportMs = nowMs;
+    lastMatterReportMs = now;
     publishMatterTemperatures();
   }
 
@@ -282,6 +300,5 @@ void loop() {
       Matter.decommission();
     }
   }
-
   delay(1);
 }
