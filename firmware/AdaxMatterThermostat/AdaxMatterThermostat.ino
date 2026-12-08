@@ -32,7 +32,7 @@ namespace cfg {
 constexpr uint32_t SERIAL_BAUD = 115200;
 
 // ADC and thermistors
-constexpr uint16_t ADC_MAX = 4095;
+constexpr float ADC_SUPPLY_MV = 3300.0f;  // Measure 3V3 and tune if needed.
 constexpr uint16_t SAMPLES_PER_SECOND = 2000;
 constexpr uint32_t SAMPLE_INTERVAL_US = 1000000UL / SAMPLES_PER_SECOND;
 constexpr float FIXED_RESISTOR_OHM = 10000.0f;
@@ -74,14 +74,18 @@ bool heaterOn = false;
 uint32_t lastSampleUs = 0;
 uint32_t lastMatterReportMs = 0;
 
-static float rawToTemperatureC(float raw) {
+static float millivoltsToTemperatureC(float millivolts) {
   // Divider: 3V3 -- fixed 10k -- ADC -- NTC -- GND.
-  if (!(raw > 1.0f && raw < cfg::ADC_MAX - 1.0f)) {
+  // analogReadMilliVolts() applies the ESP32-C6 ADC calibration.  A raw
+  // 0..4095 value must NOT be treated as 0..3.3 V at 11 dB attenuation.
+  if (!(millivolts > 1.0f &&
+        millivolts < cfg::ADC_SUPPLY_MV - 1.0f)) {
     return NAN;
   }
 
   const float resistance =
-    cfg::FIXED_RESISTOR_OHM * raw / (cfg::ADC_MAX - raw);
+    cfg::FIXED_RESISTOR_OHM * millivolts /
+    (cfg::ADC_SUPPLY_MV - millivolts);
   if (!(resistance > 100.0f && resistance < 1000000.0f)) {
     return NAN;
   }
@@ -93,8 +97,9 @@ static float rawToTemperatureC(float raw) {
 }
 
 static void finishSecond(SensorState &sensor) {
-  const float meanRaw = static_cast<float>(sensor.sum) / sensor.count;
-  const float measured = rawToTemperatureC(meanRaw);
+  const float meanMillivolts =
+    static_cast<float>(sensor.sum) / sensor.count;
+  const float measured = millivoltsToTemperatureC(meanMillivolts);
 
   sensor.sum = 0;
   sensor.count = 0;
@@ -120,8 +125,8 @@ static void sampleSensors() {
   }
   lastSampleUs += cfg::SAMPLE_INTERVAL_US;
 
-  roomSensor.sum += analogRead(hw::ROOM_NTC_PIN);
-  spoofSensor.sum += analogRead(hw::SPOOF_NTC_PIN);
+  roomSensor.sum += analogReadMilliVolts(hw::ROOM_NTC_PIN);
+  spoofSensor.sum += analogReadMilliVolts(hw::SPOOF_NTC_PIN);
   roomSensor.count++;
   spoofSensor.count++;
 
