@@ -261,11 +261,9 @@ void setup() {
   if (!spoofTemperature.begin(0.0))
     Serial.println("Could not create local-temperature endpoint");
 
-  matterSetExampleIdentity("Adax Thermostat");
-  if (!Matter.begin()) {
-    Serial.println("Matter stack failed to start");
-    while (true) delay(1000);
-  }
+  // Arduino-ESP32 3.3.x exposes Matter.begin() as void. The optional
+  // matterSetExampleIdentity() helper exists only in newer core versions.
+  Matter.begin();
   matterWaitUntilReady();
 
   thermostat.setMode(MatterThermostat::THERMOSTAT_MODE_HEAT);
